@@ -1,0 +1,325 @@
+/* ==========================================================================
+   Animated explainers: "Who is BrainTree for?" (aud-*) and "4 simple steps" (hw-*)
+   Base styles are the FINISHED frame. Animations only run under .is-live,
+   so reduced motion (bottom of file) simply shows the finished picture.
+   ========================================================================== */
+
+/* ---------- shared svg paint ---------- */
+.aud-svg, .hw-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.aud-svg *, .hw-svg * { transform-box: fill-box; }
+
+.aud-box, .hw-box { fill: #fff; stroke: #D6E4F6; stroke-width: 1.5; }
+.aud-box-gold, .hw-box-gold { fill: #FFF4D6; stroke: #EBD392; }
+.aud-box-warn { fill: #FDECEA; stroke: #F1B5AE; }
+.aud-box-blue { fill: #EAF0FF; stroke: #B6C9FA; }
+.aud-fill-blue, .hw-fill-blue { fill: #2150E8; }
+.aud-stroke-blue, .hw-stroke-blue { fill: none; stroke: #2150E8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aud-fill-none { fill: none; }
+.aud-label, .hw-label { fill: #475775; font: 500 9px Inter, system-ui, sans-serif; }
+.aud-label-strong { fill: #0A1B3D; font-weight: 700; }
+.aud-dash, .hw-dash { fill: none; stroke: #9DB4E8; stroke-width: 1.6; stroke-dasharray: 3 4; stroke-linecap: round; }
+.aud-coin-c, .hw-coin-c { fill: #F5C94F; stroke: #D9A020; stroke-width: 1.2; }
+.aud-coin-t, .hw-coin-t { fill: #7A5410; font: 700 8px Inter, system-ui, sans-serif; }
+.aud-globe-line, .hw-globe { fill: none; stroke: #D9A020; stroke-width: 1.2; opacity: 0.7; }
+
+/* ---------- Who is BrainTree for? ---------- */
+.aud-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.aud-pill {
+  position: relative; overflow: hidden; cursor: pointer;
+  padding: 9px 18px; border: 1px solid #D6E4F6; border-radius: 9999px;
+  background: #fff; color: #475775; font-size: 14px; font-weight: 600; line-height: 1;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+.aud-pill.is-on { border-color: #7292EF; color: #0A1B3D; }
+.aud-pill-fill {
+  position: absolute; inset: 0; background: rgba(33, 80, 232, 0.13);
+  transform: scaleX(0); transform-origin: left; pointer-events: none;
+}
+.aud-pill.is-on .aud-pill-fill { animation: aud-pill-fill linear both; }
+.aud-pill-text { position: relative; }
+
+.aud-card { outline: none; }
+.aud-wrap .aud-card[data-active="true"] {
+  border-color: #7292EF;
+  box-shadow: 0 0 0 3px rgba(33, 80, 232, 0.12), 0 18px 36px rgba(16, 32, 68, 0.09);
+  transform: translateY(-4px);
+}
+.aud-stage { padding: 10px 10px 6px; border-radius: 18px; background: #F5F8FD; border: 1px solid #E3EBF7; }
+.aud-caption { min-height: 40px; color: #7A5410; font-size: 14px; font-weight: 600; line-height: 20px; }
+
+/* NRI + Business: coins travelling */
+.aud-coin { opacity: 0; offset-rotate: 0deg; }
+.aud-coin-nri-1, .aud-coin-nri-2, .aud-coin-nri-3 { offset-path: path('M70 58 Q120 6 168 52'); }
+.aud-coin-biz-1, .aud-coin-biz-2, .aud-coin-biz-3 { offset-path: path('M62 58 H176'); }
+.aud-bar { transform-origin: bottom; }
+.aud-gate-c { fill: #2150E8; }
+.aud-check { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* RSU: one stock splits into a spread */
+.aud-rsu-one { opacity: 0; }
+.aud-tile { fill: #EAF0FF; stroke: #2150E8; stroke-width: 1.4; transform-origin: center; }
+.aud-tile-2 { fill: #FFF4D6; stroke: #D9A020; }
+.aud-tile-3 { fill: #FFF4D6; stroke: #D9A020; }
+.aud-meter-track { fill: #E3EBF7; }
+.aud-meter { fill: #2150E8; transform-origin: left; transform: scaleX(0.35); }
+.aud-tile-1 { --dx: -121px; --dy: 15px; }
+.aud-tile-2 { --dx: -161px; --dy: 15px; }
+.aud-tile-3 { --dx: -121px; --dy: -21px; }
+.aud-tile-4 { --dx: -161px; --dy: -21px; }
+
+/* Investor: line draws up */
+.aud-grid { stroke: #EBD392; stroke-width: 0.8; stroke-dasharray: 2 3; fill: none; }
+.aud-line { fill: none; stroke: #2150E8; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.aud-line-dot { fill: #D9A020; stroke: #fff; stroke-width: 1.5; transform-origin: center; }
+
+/* live (playing) state */
+.aud-stage.is-live .aud-coin-nri-1,
+.aud-stage.is-live .aud-coin-biz-1 { animation: aud-fly 1.6s ease-in-out 0.15s 2 both; }
+.aud-stage.is-live .aud-coin-nri-2,
+.aud-stage.is-live .aud-coin-biz-2 { animation: aud-fly 1.6s ease-in-out 0.5s 2 both; }
+.aud-stage.is-live .aud-coin-nri-3,
+.aud-stage.is-live .aud-coin-biz-3 { animation: aud-fly 1.6s ease-in-out 0.85s 2 both; }
+.aud-stage.is-live .aud-bar { animation: aud-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.aud-stage.is-live .aud-bar-1 { animation-delay: 1.5s; }
+.aud-stage.is-live .aud-bar-2 { animation-delay: 1.7s; }
+.aud-stage.is-live .aud-bar-3 { animation-delay: 1.9s; }
+.aud-stage.is-live .aud-bar-4 { animation-delay: 2.1s; }
+.aud-stage.is-live .aud-gate-c { animation: aud-glow 0.4s ease-in-out 0.85s 4; transform-origin: center; }
+.aud-stage.is-live .aud-box-gold { animation: aud-arrive 0.5s ease-out 1.6s 2; transform-origin: center; }
+
+.aud-stage.is-live .aud-rsu-one { animation: aud-rsu-fade 2.2s ease-in-out 0.1s both; }
+.aud-stage.is-live .aud-rsu-arrow { animation: aud-fade-in 0.4s ease-out 1.1s both; }
+.aud-stage.is-live .aud-tile { animation: aud-split 1s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s both; }
+.aud-stage.is-live .aud-tile-2 { animation-delay: 1.35s; }
+.aud-stage.is-live .aud-tile-3 { animation-delay: 1.5s; }
+.aud-stage.is-live .aud-tile-4 { animation-delay: 1.65s; }
+.aud-stage.is-live .aud-meter { animation: aud-meter 1.4s ease-in-out 1.3s both; }
+
+.aud-stage.is-live .aud-line { animation: aud-draw 2s ease-out 0.3s both; }
+.aud-stage.is-live .aud-line-dot { animation: aud-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 2.2s both; }
+
+@keyframes aud-pill-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes aud-fly {
+  0% { opacity: 0; offset-distance: 0%; }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; offset-distance: 100%; }
+}
+@keyframes aud-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes aud-glow { 50% { transform: scale(1.22); } }
+@keyframes aud-arrive { 50% { transform: scale(1.07); } }
+@keyframes aud-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aud-rsu-fade { 0%, 45% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.8); } }
+@keyframes aud-split {
+  0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes aud-meter { 0%, 20% { transform: scaleX(1); } 100% { transform: scaleX(0.35); } }
+@keyframes aud-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes aud-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+
+/* ---------- Get started in 4 simple steps ---------- */
+.hw-stage { padding: 8px; border-radius: 16px; background: #fff; border: 1px solid #E3EBF7; }
+.journey-card-resident .hw-stage { border-color: #EFE3B4; }
+
+.hw-track { fill: #E3EBF7; }
+.hw-fill { fill: #2150E8; transform-origin: left; }
+.hw-btn { fill: #2150E8; transform-origin: center; }
+.hw-btn-t { fill: #fff; font: 600 9px Inter, system-ui, sans-serif; }
+.hw-ok-bg { fill: #2F9E6B; }
+.hw-ok { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.hw-pop { transform-origin: center; }
+.hw-photo { fill: #EAF0FF; stroke: #B6C9FA; }
+.hw-scan { fill: #2150E8; opacity: 0; }
+.hw-bank { fill: #927217; }
+.hw-bank-l { fill: none; stroke: #927217; stroke-width: 3; stroke-linecap: round; }
+.hw-lrs-box { fill: #F2D575; stroke: #D9A020; }
+.hw-lrs-t { fill: #0A1B3D; font: 700 10px Inter, system-ui, sans-serif; }
+.hw-lrs { transform-origin: center; }
+.hw-coin { opacity: 0; offset-rotate: 0deg; offset-path: path('M60 50 H150'); }
+
+.hw-stage.is-live .hw-fill-1 { animation: hw-fill 0.8s ease-out 0.2s both; }
+.hw-stage.is-live .hw-fill-2 { animation: hw-fill 0.8s ease-out 0.95s both; }
+.hw-stage.is-live .hw-btn { animation: hw-press 0.4s ease-in-out 1.8s both; }
+.hw-stage.is-live .hw-pop { animation: hw-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 2.1s both; }
+.hw-stage.is-live .hw-label { animation: aud-fade-in 0.4s ease-out 2.3s both; }
+
+.hw-stage.is-live .hw-scan { animation: hw-scan 1.15s ease-in-out 0.2s 2 both; }
+.hw-stage.is-live .hw-line-1 { animation: hw-verify 0.3s ease-out 1.0s both; }
+.hw-stage.is-live .hw-line-2 { animation: hw-verify 0.3s ease-out 1.5s both; }
+.hw-stage.is-live .hw-line-3 { animation: hw-verify 0.3s ease-out 2.0s both; }
+.hw-stage.is-live .hw-pop-late { animation: hw-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 2.5s both; }
+.hw-stage.is-live .journey-label,
+.hw-stage.is-live .hw-pop-late ~ .hw-label { animation: aud-fade-in 0.4s ease-out 2.7s both; }
+
+.hw-stage.is-live .hw-coin-1 { animation: aud-fly 1.5s ease-in-out 0.2s 2 both; }
+.hw-stage.is-live .hw-coin-2 { animation: aud-fly 1.5s ease-in-out 0.55s 2 both; }
+.hw-stage.is-live .hw-coin-3 { animation: aud-fly 1.5s ease-in-out 0.9s 2 both; }
+.hw-stage.is-live .hw-lrs { animation: aud-glow 0.4s ease-in-out 0.8s 3; }
+.hw-stage.is-live .hw-box-gold:last-of-type { animation: aud-arrive 0.5s ease-out 1.6s 2; transform-origin: center; }
+
+@keyframes hw-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes hw-press { 50% { transform: scale(0.94); } }
+@keyframes hw-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes hw-scan {
+  0% { opacity: 0; transform: translateY(0); }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(70px); }
+}
+@keyframes hw-verify { from { fill: #E3EBF7; } to { fill: #BFE6D2; } }
+.hw-line-1, .hw-line-2, .hw-line-3 { fill: #BFE6D2; }
+
+/* the step that is "live" in the journey */
+.journey-card.is-live {
+  border-color: #7292EF;
+  box-shadow: 0 0 0 3px rgba(33, 80, 232, 0.12), 0 16px 32px rgba(16, 32, 68, 0.08);
+  background-image: linear-gradient(90deg, #2150E8, #D9A020);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  animation: hw-progress 3.8s linear both;
+}
+.journey-card-resident.is-live { border-color: #D9A020; }
+.journey-card.is-live .journey-number { animation: hw-number 1.2s ease-in-out infinite; }
+.journey-card.is-live .journey-icon { animation: hw-wiggle 1.4s ease-in-out infinite; }
+@keyframes hw-progress { from { background-size: 0% 3px; } to { background-size: 100% 3px; } }
+@keyframes hw-number { 50% { box-shadow: 0 0 0 7px rgba(33, 80, 232, 0.16); } }
+@keyframes hw-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg) scale(1.06); } 75% { transform: rotate(7deg) scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aud-stage *, .hw-stage *, .aud-pill-fill, .journey-card.is-live, .journey-card.is-live * { animation: none !important; }
+  .aud-card, .aud-pill { transition: none; }
+  .aud-pill.is-on .aud-pill-fill { transform: scaleX(1); }
+  .journey-card.is-live { background-size: 100% 3px; }
+}
+
+/* ==========================================================================
+   Portfolio tour ("Your portfolio") - spotlights one part of the phone at a time
+   ========================================================================== */
+.pf-tour { list-style: none; padding: 0; }
+.pf-step {
+  position: relative; display: flex; width: 100%; align-items: flex-start; gap: 12px; overflow: hidden;
+  padding: 11px 14px; border: 1px solid transparent; border-radius: 16px; background: transparent;
+  cursor: pointer; transition: background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+}
+.pf-step:hover { background: rgba(255, 255, 255, 0.6); }
+.pf-step[aria-current="true"] { background: #fff; border-color: #C9DAF4; box-shadow: 0 10px 24px rgba(16, 32, 68, 0.07); }
+.pf-step-icon {
+  display: inline-flex; width: 34px; height: 34px; flex: 0 0 auto; align-items: center; justify-content: center;
+  border-radius: 10px; background: #EAF0FF; color: #2150E8; transition: background-color 250ms ease, color 250ms ease;
+}
+.pf-step[aria-current="true"] .pf-step-icon { background: #2150E8; color: #fff; }
+.pf-step-text { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 300ms ease, opacity 300ms ease, margin 300ms ease; }
+.pf-step[aria-current="true"] .pf-step-text { max-height: 64px; opacity: 1; margin-top: 2px; }
+.pf-step-bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left;
+  background: linear-gradient(90deg, #2150E8, #D9A020); opacity: 0;
+}
+.pf-step[data-on="true"] .pf-step-bar { opacity: 1; animation: pf-step-fill linear both; }
+@keyframes pf-step-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.phone-screen[data-focus] .pf-r { opacity: 0.28; transition: opacity 300ms ease, color 500ms ease; }
+.phone-screen[data-focus="balance"] .pf-balance,
+.phone-screen[data-focus="chart"] .pf-chart,
+.phone-screen[data-focus="layers"] .pf-layers,
+.phone-screen[data-focus="rebalance"] .pf-rebalance,
+.phone-screen[data-focus="rebalance"] .pf-layers {
+  opacity: 1;
+  outline: 2px solid rgba(33, 80, 232, 0.45); outline-offset: 4px; border-radius: 6px;
+}
+.phone-screen[data-focus="rebalance"] .pf-layers { outline-color: rgba(217, 160, 32, 0.6); }
+.phone-screen[data-focus="balance"] .pf-balance { animation: pf-glow 1.6s ease-in-out infinite; }
+.phone-screen[data-focus="rebalance"] .pf-rebalance { animation: pf-banner 1.1s ease-in-out infinite; transform-origin: left center; }
+.phone-screen[data-focus="layers"] .pf-row { opacity: 0.3; animation: pf-row-hi 4.4s ease-in-out both; }
+.phone-screen[data-focus="layers"] .pf-row-1 { animation-delay: 0.1s; }
+.phone-screen[data-focus="layers"] .pf-row-2 { animation-delay: 1.1s; }
+.phone-screen[data-focus="layers"] .pf-row-3 { animation-delay: 2.1s; }
+.phone-screen[data-focus="layers"] .pf-row-4 { animation-delay: 3.1s; }
+.phone-screen[data-focus="rebalance"] .pf-bar { transform-origin: right !important; }
+.phone-screen[data-focus="rebalance"] .pf-row-1 .pf-bar { animation: pf-drift-a 4.4s ease-in-out both; }
+.phone-screen[data-focus="rebalance"] .pf-row-2 .pf-bar { animation: pf-drift-b 4.4s ease-in-out both; }
+.phone-screen[data-focus="rebalance"] .pf-row-3 .pf-bar { animation: pf-drift-c 4.4s ease-in-out both; }
+.phone-screen[data-focus="rebalance"] .pf-row-4 .pf-bar { animation: pf-drift-d 4.4s ease-in-out both; }
+
+@keyframes pf-glow { 50% { text-shadow: 0 0 14px rgba(33, 80, 232, 0.28); } }
+@keyframes pf-banner { 50% { transform: scale(1.04); box-shadow: 0 6px 16px rgba(217, 160, 32, 0.25); } }
+@keyframes pf-row-hi { 0% { opacity: 0.3; } 6%, 22% { opacity: 1; } 30%, 100% { opacity: 0.3; } }
+@keyframes pf-drift-a { 0%, 100% { transform: scaleX(1); } 35%, 55% { transform: scaleX(0.6); } 85% { transform: scaleX(1); } }
+@keyframes pf-drift-b { 0%, 100% { transform: scaleX(1); } 35%, 55% { transform: scaleX(0.75); } 85% { transform: scaleX(1); } }
+@keyframes pf-drift-c { 0%, 100% { transform: scaleX(1); } 35%, 55% { transform: scaleX(1.45); } 85% { transform: scaleX(1); } }
+@keyframes pf-drift-d { 0%, 100% { transform: scaleX(1); } 35%, 55% { transform: scaleX(1.9); } 85% { transform: scaleX(1); } }
+
+/* ==========================================================================
+   Our portfolios - looping scenes + "Multi" words
+   ========================================================================== */
+.pf-scene { padding: 8px 10px; border-radius: 16px; background: #F5F8FD; border: 1px solid #E3EBF7; }
+.pf-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pf-svg * { transform-box: fill-box; }
+.pf-text { fill: #475775; font: 600 10px Inter, system-ui, sans-serif; }
+.pf-text-gold { fill: #7A5410; }
+.pf-text-c { text-anchor: middle; }
+.pf-leader, .pf-flow { fill: none; stroke: #C9DAF4; stroke-width: 1.4; stroke-dasharray: 3 4; stroke-linecap: round; }
+.pf-flow { stroke: #9DB4E8; }
+.pf-globe-dot { fill: #D9A020; opacity: 0.85; transform-origin: center; }
+.pf-trend { fill: none; stroke: #2F9E6B; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.pf-pot { fill: #fff; stroke: #D6E4F6; stroke-width: 1.5; }
+.pf-pot-in { fill: #F5F8FD; }
+.pf-pot-fill { fill: #EAF0FF; transform-origin: bottom; }
+.pf-pot-line { fill: none; stroke: #2150E8; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pf-coin { opacity: 0; offset-path: path('M110 52 H206'); offset-rotate: 0deg; }
+.pf-coin-c { fill: #F5C94F; stroke: #D9A020; stroke-width: 1.2; }
+.pf-coin-t { fill: #7A5410; font: 700 9px Inter, system-ui, sans-serif; }
+.pf-wallet { transform-origin: center; }
+.pf-wallet-b { fill: #FFF4D6; stroke: #EBD392; stroke-width: 1.5; }
+.pf-wallet-l { stroke: #EBD392; stroke-width: 1.5; fill: none; }
+.pf-wallet-tab { fill: #F5C94F; stroke: #D9A020; stroke-width: 1.2; }
+.pf-month-pill { fill: #F5C94F; }
+.pf-month-t { fill: #7A5410; font: 700 8px Inter, system-ui, sans-serif; }
+
+.pf-scene.is-live .pf-layer { animation: pf-drop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.pf-scene.is-live .pf-layer-4 { animation-delay: 0.2s; }
+.pf-scene.is-live .pf-layer-3 { animation-delay: 0.9s; }
+.pf-scene.is-live .pf-layer-2 { animation-delay: 1.6s; }
+.pf-scene.is-live .pf-layer-1 { animation-delay: 2.3s; }
+.pf-scene.is-live .pf-globe-dot { animation: aud-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both, pf-ping 1.6s ease-in-out 3.6s infinite; }
+.pf-scene.is-live .pf-globe-dot-1 { animation-delay: 3.0s, 3.6s; }
+.pf-scene.is-live .pf-globe-dot-2 { animation-delay: 3.1s, 3.7s; }
+.pf-scene.is-live .pf-globe-dot-3 { animation-delay: 3.2s, 3.8s; }
+.pf-scene.is-live .pf-globe-dot-4 { animation-delay: 3.3s, 3.9s; }
+.pf-scene.is-live .pf-globe-dot-5 { animation-delay: 3.4s, 4.0s; }
+.pf-scene.is-live .pf-globe-dot-6 { animation-delay: 3.5s, 4.1s; }
+.pf-scene.is-live .pf-trend { animation: aud-fade-in 0.6s ease-out 3.6s both; }
+
+.pf-scene.is-live .pf-pot-line { stroke-dasharray: 200; animation: pf-line 1.2s ease-out 0.2s both; }
+.pf-scene.is-live .pf-coin-1 { animation: aud-fly 1.4s ease-in-out 1.4s both; }
+.pf-scene.is-live .pf-coin-2 { animation: aud-fly 1.4s ease-in-out 3.1s both; }
+.pf-scene.is-live .pf-coin-3 { animation: aud-fly 1.4s ease-in-out 4.8s both; }
+.pf-scene.is-live .pf-pot-fill { animation: pf-dip 0.9s ease-in-out 1.4s both, pf-dip 0.9s ease-in-out 3.1s both, pf-dip 0.9s ease-in-out 4.8s both; }
+.pf-scene.is-live .pf-wallet { animation: aud-arrive 0.5s ease-out 2.6s, aud-arrive 0.5s ease-out 4.3s, aud-arrive 0.5s ease-out 6s; }
+.pf-scene.is-live .pf-month-pill { animation: pf-month 0.4s ease-out both; }
+.pf-scene.is-live .pf-month-1 .pf-month-pill { animation-delay: 2.6s; }
+.pf-scene.is-live .pf-month-2 .pf-month-pill { animation-delay: 4.3s; }
+.pf-scene.is-live .pf-month-3 .pf-month-pill { animation-delay: 6s; }
+
+@keyframes pf-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pf-ping { 50% { transform: scale(1.5); opacity: 0.5; } }
+@keyframes pf-line { from { stroke-dashoffset: 200; } to { stroke-dashoffset: 0; } }
+@keyframes pf-dip { 50% { transform: scaleY(0.9); } }
+@keyframes pf-month { from { fill: #EAF0FF; } to { fill: #F5C94F; } }
+
+/* the four "Multi" words light up one by one */
+.pf-card[data-live="true"] .pf-word { animation: pf-word 6s ease-in-out infinite; }
+.pf-card[data-live="true"] .pf-word-2 { animation-delay: 1.5s; }
+.pf-card[data-live="true"] .pf-word-3 { animation-delay: 3s; }
+.pf-card[data-live="true"] .pf-word-4 { animation-delay: 4.5s; }
+@keyframes pf-word {
+  0%, 22% { color: #2150E8; transform: translateX(6px); font-weight: 600; }
+  28%, 100% { color: #475775; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-scene *, .pf-step-bar, .phone-screen .pf-r, .phone-screen .pf-row, .phone-screen .pf-bar, .pf-word { animation: none !important; }
+  .pf-step, .pf-step-icon, .pf-step-text { transition: none; }
+}
