@@ -323,3 +323,56 @@
   .pf-scene *, .pf-step-bar, .phone-screen .pf-r, .phone-screen .pf-row, .phone-screen .pf-bar, .pf-word { animation: none !important; }
   .pf-step, .pf-step-icon, .pf-step-text { transition: none; }
 }
+
+
+/* ==========================================================================
+   Four pillars (concept explainer, no prices): strips + rows
+   ========================================================================== */
+.pl-strip { margin: 14px 0 8px; }
+.pl-mix { display: flex; height: 10px; gap: 3px; }
+.pl-mix .pl-item { flex: 1 1 0; border-radius: 999px; background: #C9D6F2; transition: flex-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 400ms ease; }
+.pl-mix .pl-item:nth-child(1) { background: #2150E8; }
+.pl-mix .pl-item:nth-child(2) { background: #6C8DF5; }
+.pl-mix .pl-item:nth-child(3) { background: #D9A020; }
+.pl-mix .pl-item:nth-child(4) { background: #5BA89A; }
+.pl-mix .pl-item:nth-child(5) { background: #9AA8C4; }
+.pl-mix .pl-item.is-on { flex-grow: 3.2; }
+
+.pl-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pl-tiles .pl-item {
+  display: flex; height: 30px; align-items: center; justify-content: center; border-radius: 9px;
+  background: #EAF0FF; color: #3E5BB5; font-size: 10px; font-weight: 700;
+  transition: background-color 350ms ease, color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
+}
+.pl-tiles .pl-item.is-on { background: #2150E8; color: #fff; transform: translateY(-3px); box-shadow: 0 8px 14px rgba(33, 80, 232, 0.25); }
+
+.pl-route { position: relative; display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 6px; }
+.pl-route-line { position: absolute; left: 12px; right: 12px; top: 50%; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, #B9C9F2 0 5px, transparent 5px 9px); overflow: hidden; }
+.pl-route-line i { position: absolute; top: -2px; left: 0; width: 22px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, transparent, #D9A020); animation: pl-travel 1.9s ease-in-out both; }
+.pl-route .pl-item { position: relative; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid #B9C9F2; transition: transform 350ms ease, background-color 350ms ease, border-color 350ms ease; }
+.pl-route .pl-item.is-on { transform: scale(1.5); background: #D9A020; border-color: #fff; box-shadow: 0 0 0 4px rgba(217, 160, 32, 0.28); }
+
+.pl-coins { display: flex; justify-content: space-between; gap: 6px; }
+.pl-coins .pl-item {
+  display: flex; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 50%;
+  background: #FFF4D6; border: 1.5px solid #EBD392; color: #7A5410; font-size: 11px; font-weight: 700;
+  transition: transform 400ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 300ms ease;
+}
+.pl-coins .pl-item.is-on { transform: translateY(-4px) scale(1.15); background: #F5C94F; border-color: #D9A020; }
+
+.pl-row { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; padding: 7px 8px; margin: 0 -8px; border-radius: 12px; transition: background-color 300ms ease; }
+.pl-row.is-on { background: #F1F6FE; }
+.pl-text { display: flex; flex-direction: column; min-width: 0; }
+.pl-role { font-size: 12px; line-height: 16px; color: #6B7A99; transition: color 300ms ease; }
+.pl-row.is-on .pl-role { color: #2150E8; }
+.pl-row.is-on .pillar-code { background: #2150E8; color: #fff; }
+.pillar-code { transition: background-color 300ms ease, color 300ms ease; }
+
+@keyframes pl-travel { from { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateX(260px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-route-line i { animation: none; opacity: 0; }
+  .pl-item, .pl-row { transition: none; }
+}
+
+/* "Own the technologies of tomorrow": the orbit names what is being built (no index chart) */
+.tc-focus { display: block; margin-top: 6px; font-family: 'Libre Baskerville', serif; font-size: 22px; color: #0A1B3D; animation: aud-fade-in 400ms ease-out both; }
