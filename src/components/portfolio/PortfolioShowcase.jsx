@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { portfolioSeries } from '../../content';
 import useInView from '../../hooks/useInView';
-import useOnScreen from '../../hooks/useOnScreen';
 import PortfolioTour, { TOUR_FOCUS } from './PortfolioTour';
 
 const CHART_WIDTH = 240;
 const VISIBLE_POINTS = 12;
 const STEP = CHART_WIDTH / (VISIBLE_POINTS - 1); // width of one data step (same as the original chart)
-const TICK_MS = 2200; // a new data point every 2.2s
-const SLIDE_MS = 1900; // the chart glides left over this long
 const BALANCE = 24860.5;
 const COST_BASIS = BALANCE - 1240.3; // so the "All time" line stays 1,240.30 / 5.25% at rest
 const Y_MIN = 6;
@@ -43,23 +40,14 @@ function stepChartPath(values) {
 function PortfolioPhone({ animateImmediately = false, focus = null }) {
   const [activeRange, setActiveRange] = useState('ALL');
   const [viewRef, inView] = useInView(animateImmediately);
-  const onScreen = useOnScreen(viewRef);
   const reduceMotion = typeof window !== 'undefined'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [value, setValue] = useState(() => (reduceMotion ? BALANCE : 0));
   const [countDone, setCountDone] = useState(false);
   const [series, setSeries] = useState(() => seedSeries('ALL'));
-  const [sliding, setSliding] = useState(false);
-  const [trend, setTrend] = useState(null); // 'up' | 'down' | null, drives the green/red flash
   const [morph, setMorph] = useState(false); // only morph the line when switching range tabs
-  const seriesRef = useRef(series);
   const chart = stepChartPath(series);
-  const live = !reduceMotion && countDone;
   const dotY = series[VISIBLE_POINTS - 1];
-
-  useEffect(() => {
-    seriesRef.current = series;
-  }, [series]);
 
   // Original count-up of the balance
   useEffect(() => {
@@ -76,43 +64,15 @@ function PortfolioPhone({ animateImmediately = false, focus = null }) {
     return () => cancelAnimationFrame(frame);
   }, [inView, reduceMotion]);
 
-  // Live loop: runs only while the phone is on screen and the browser tab is visible
-  useEffect(() => {
-    if (!live || !onScreen) return undefined;
-    let commitTimer = 0;
-    const tick = () => {
-      if (document.visibilityState !== 'visible') return;
-      setSliding(true);
-      commitTimer = window.setTimeout(() => {
-        const current = seriesRef.current;
-        // the point arriving at the right edge decides how the balance moves
-        const delta = (current[VISIBLE_POINTS - 1] - current[VISIBLE_POINTS]) * 1.1;
-        setSeries([...current.slice(1), nextPoint(current)]);
-        setSliding(false);
-        setValue((v) => v + delta);
-        setTrend(delta >= 0 ? 'up' : 'down');
-        window.setTimeout(() => setTrend(null), 600);
-      }, SLIDE_MS);
-    };
-    const interval = window.setInterval(tick, TICK_MS);
-    return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(commitTimer);
-      setSliding(false);
-    };
-  }, [live, onScreen, activeRange]);
-
   const selectRange = (range) => {
     setActiveRange(range);
     setSeries(seedSeries(range));
-    setSliding(false);
     setMorph(true);
     window.setTimeout(() => setMorph(false), 450);
   };
 
   const gain = countDone ? value - COST_BASIS : 1240.3;
   const gainPct = (gain / COST_BASIS) * 100;
-  const valueColor = trend === 'up' ? 'text-green' : trend === 'down' ? 'text-[#DC2626]' : 'text-navy';
 
   return (
     <div ref={viewRef} className={`showcase-phone relative z-10 border border-[#1A2340] bg-white shadow-[0_22px_42px_rgba(10,27,61,0.2)] ${inView ? 'is-visible' : ''}`}>
@@ -124,14 +84,8 @@ function PortfolioPhone({ animateImmediately = false, focus = null }) {
         <div className="mt-[4.667cqw] flex items-center gap-[2.667cqw] text-left text-[5.333cqw] font-semibold leading-5 text-navy">
           <span className="h-[6.667cqw] w-[6.667cqw] shrink-0 rounded-full bg-blue" />
           <span>Your portfolio</span>
-          {live && (
-            <span aria-hidden="true" className="ml-auto inline-flex items-center gap-[1.2cqw] rounded-full bg-[#E6F6F0] px-[2cqw] py-[0.8cqw] text-[2.8cqw] font-bold leading-none tracking-[0.08em] text-[#157F5B]">
-              <span className="live-blink h-[1.8cqw] w-[1.8cqw] rounded-full bg-green" />
-              LIVE DEMO
-            </span>
-          )}
         </div>
-        <div className={`pf-r pf-balance mt-[4cqw] text-[12cqw] font-bold leading-[1.1] tracking-normal tabular-nums transition-colors duration-500 ${valueColor}`}>
+        <div className={`pf-r pf-balance mt-[4cqw] text-[12cqw] font-bold leading-[1.1] tracking-normal tabular-nums text-navy`}>
           ${money(value)}
         </div>
         <div className="pf-r pf-balance mt-[1.333cqw] text-[4.667cqw] leading-5 tabular-nums text-green">
@@ -149,12 +103,7 @@ function PortfolioPhone({ animateImmediately = false, focus = null }) {
             </clipPath>
           </defs>
           <g clipPath="url(#portfolio-chart-clip)">
-            <g
-              style={{
-                transform: sliding ? `translateX(${-STEP}px)` : 'translateX(0px)',
-                transition: sliding ? `transform ${SLIDE_MS}ms linear` : 'none',
-              }}
-            >
+            <g>
               <path d={chart.fill} fill="url(#portfolio-chart-fill)" />
               <path
                 d={chart.line}
@@ -166,15 +115,7 @@ function PortfolioPhone({ animateImmediately = false, focus = null }) {
               />
             </g>
           </g>
-          {live && (
-            <g
-              aria-hidden="true"
-              style={{ transform: `translate(${CHART_WIDTH}px, ${dotY}px)`, transition: 'transform 350ms ease' }}
-            >
-              <circle r="3.4" fill="#2150E8" className="live-ping" />
-              <circle r="3.4" fill="#2150E8" stroke="#fff" strokeWidth="1.2" />
-            </g>
-          )}
+          <circle cx={CHART_WIDTH} cy={dotY} r="3.4" fill="#2150E8" stroke="#fff" strokeWidth="1.2" />
         </svg>
         <div className="pf-r pf-chart mt-[1.333cqw] flex items-center justify-between text-[4cqw] leading-4 text-[#475775]">
           {Object.keys(portfolioSeries).map((range) => (
