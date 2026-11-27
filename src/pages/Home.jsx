@@ -3,7 +3,6 @@ import AboutSection from '../components/home/AboutSection';
 import FAQSection from '../components/home/FAQSection';
 import Hero from '../components/home/Hero';
 import FourPillarsSection from '../components/home/FourPillarsSection';
-import MarketTicker from '../components/home/MarketTicker';
 import HowItWorksJourney from '../components/home/HowItWorksJourney';
 import FinalCTA from '../components/home/FinalCTA';
 import WhyInvestGloballySection from '../components/home/WhyInvestGloballySection';
@@ -18,8 +17,6 @@ export default function Home() {
   return (
     <>
       <main className="bg-mist text-navy">
-        <MarketTicker />
-
         <Hero />
 
         <FourPillarsSection />
