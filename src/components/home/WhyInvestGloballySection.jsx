@@ -140,13 +140,7 @@ function BasketsVisual() {
 const TECH = ['AI', 'Chips', 'Cloud', 'EVs', 'Robots', 'Biotech'];
 
 function TechVisual() {
-  const [ref, i, on] = useCycle(TECH.length, 1500);
-  const [idx, setIdx] = useState(100);
-  useEffect(() => {
-    if (!on || reduced()) return undefined;
-    const id = setInterval(() => setIdx((v) => +(v + 0.2 + Math.random() * 0.6).toFixed(1)), 800);
-    return () => clearInterval(id);
-  }, [on]);
+  const [ref, i] = useCycle(TECH.length, 1500);
 
   return (
     <div ref={ref} className="why-vis why-tech" aria-hidden="true">
@@ -162,18 +156,8 @@ function TechVisual() {
         </div>
       </div>
       <div className="tc-side">
-        <span className="tc-tag">Innovation index</span>
-        <span className="tc-val">{idx.toFixed(1)} <i>▲</i></span>
-        <svg viewBox="0 0 120 44" className="tc-chart" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="tcfill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#D9A020" stopOpacity="0.35" />
-              <stop offset="1" stopColor="#D9A020" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path className="tc-area" d="M0 40 L14 34 L28 36 L44 26 L58 28 L74 16 L90 18 L104 8 L120 4 L120 44 L0 44Z" fill="url(#tcfill)" />
-          <path className="tc-line" pathLength="1" d="M0 40 L14 34 L28 36 L44 26 L58 28 L74 16 L90 18 L104 8 L120 4" fill="none" stroke="#D9A020" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        </svg>
+        <span className="tc-tag">Where ideas are built</span>
+        <span key={i} className="tc-focus">{TECH[i]}</span>
       </div>
     </div>
   );
